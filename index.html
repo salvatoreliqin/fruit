@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>下辈子你是哪一种水果？</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2f2a26;
+      --muted: #7a6f68;
+      --accent: #ff8a5b;
+      --accent-2: #ffd166;
+      --line: #f0dfd3;
+      --shadow: 0 12px 40px rgba(120, 72, 32, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: linear-gradient(180deg, #fff7ef 0%, #fffdfb 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #fff0e6, #fff9ef 60%, #fffdfb);
+      border: 1px solid #f5dfd0;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #f5d5c3;
+      color: #d96c3f;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(255, 138, 91, 0.25);
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid #f3e3d8;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      position: sticky;
+      top: 12px;
+      z-index: 5;
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #f7e9df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-card, .result-card {
+      background: var(--card);
+      border: 1px solid #f3e3d8;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .question-number {
+      color: #d8774b;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .question-title {
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.4;
+      margin: 0 0 24px;
+    }
+
+    .options {
+      display: grid;
+      gap: 14px;
+    }
+
+    .option {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+      background: #fffdfa;
+      border: 1.5px solid #f1dfd3;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .option:hover {
+      border-color: #ffb08c;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(233, 143, 91, 0.08);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: #fff4ee;
+      box-shadow: 0 8px 24px rgba(255, 138, 91, 0.14);
+    }
+
+    .option-letter {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      background: #fff;
+      border: 1px solid #f0d3c3;
+      color: #d26d47;
+      margin-top: 2px;
+    }
+
+    .option-text {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 26px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none; }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .fruit-emoji {
+      font-size: 72px;
+      margin-bottom: 10px;
+    }
+
+    .result-header h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      margin: 0;
+    }
+
+    .result-sub {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .tag-card {
+      background: #fffaf6;
+      border: 1px solid #f2e1d5;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .tag-title {
+      font-size: 14px;
+      color: #c86c43;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tag-card p {
+      margin: 0;
+      line-height: 1.8;
+      color: #4b413b;
+    }
+
+    .score-box {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #fff2e7, #fffaf5);
+      border: 1px solid #f1dccc;
+      border-radius: 20px;
+      padding: 20px;
+      line-height: 1.9;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .hero, .quiz-card, .result-card, .progress-wrap { padding: 20px; }
+      .option { padding: 14px; }
+      .nav { flex-direction: column; }
+      .nav button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="badge">趣味人格测试 · 20题完整版</div>
+      <h1>下辈子你是哪一种水果？</h1>
+      <p>回答 20 个小问题，看看你的隐藏果味人格。它不是严肃心理学测试，更像一个轻松、有点准、适合分享的性格小游戏。</p>
+      <p>最后你会得到：水果类型、性格评价、社交风格、情绪模式，以及一句专属总结。</p>
+      <div class="controls">
+        <button class="btn-primary" id="startBtn">开始测试</button>
+      </div>
+    </section>
+
+    <section id="progressSection" class="progress-wrap hidden">
+      <div class="progress-top">
+        <span id="progressText">第 1 / 20 题</span>
+        <span id="progressPercent">5%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section id="quizSection" class="quiz-card hidden">
+      <div class="question-number" id="questionNumber"></div>
+      <h2 class="question-title" id="questionTitle"></h2>
+      <div class="options" id="optionsContainer"></div>
+      <div class="nav">
+        <button class="btn-secondary" id="prevBtn">上一题</button>
+        <button class="btn-primary" id="nextBtn">下一题</button>
+      </div>
+    </section>
+
+    <section id="resultSection" class="result-card hidden"></section>
+  </div>
+
+  <script>
+    const fruits = {
+      mango: {
+        name: "芒果",
+        emoji: "🥭",
+        title: "热烈发光型",
+        summary: "你外放、直接、存在感强，很容易成为人群中心。",
+        social: "主动带气氛型",
+        emotion: "情绪来得快去得快",
+        love: "喜欢直接表达",
+        advice: "慢一点会更稳"
+      },
+      grape: {
+        name: "葡萄",
+        emoji: "🍇",
+        title: "温柔观察型",
+        summary: "你安静细腻，内心层次丰富。",
+        social: "深度社交型",
+        emotion: "敏感共情",
+        love: "重安全感",
+        advice: "多表达自己"
+      },
+      watermelon: {
+        name: "西瓜",
+        emoji: "🍉",
+        title: "治愈气氛型",
+        summary: "你让人放松，是天然的情绪缓冲器。",
+        social: "舒适陪伴型",
+        emotion: "稳定温和",
+        love: "用陪伴表达",
+        advice: "别总退让"
+      },
+      strawberry: {
+        name: "草莓",
+        emoji: "🍓",
+        title: "浪漫敏感型",
+        summary: "你细腻、在意感觉，容易被触动。",
+        social: "温柔表达型",
+        emotion: "细腻波动",
+        love: "投入情感",
+        advice: "保护自己"
+      },
+      pineapple: {
+        name: "菠萝",
+        emoji: "🍍",
+        title: "外冷内热型",
+        summary: "表面有距离，熟了之后很真诚。",
+        social: "慢热可靠型",
+        emotion: "内敛处理",
+        love: "认真投入",
+        advice: "适当表达"
+      },
+      peach: {
+        name: "桃子",
+        emoji: "🍑",
+        title: "温暖细腻型",
+        summary: "你柔和但有稳定内核。",
+        social: "照顾型",
+        emotion: "温和表达",
+        love: "长期型",
+        advice: "别忽略自己"
+      },
+      lemon: {
+        name: "柠檬",
+        emoji: "🍋",
+        title: "清醒犀利型",
+        summary: "你理性、有判断力，很清楚。",
+        social: "直率真实型",
+        emotion: "偏理性",
+        love: "讨厌暧昧",
+        advice: "偶尔放松"
+      },
+      cherry: {
+        name: "樱桃",
+        emoji: "🍒",
+        title: "灵动机敏型",
+        summary: "你反应快、有趣、有梗。",
+        social: "轻快互动型",
+        emotion: "轻盈变化",
+        love: "需要互动",
+        advice: "别藏认真"
+      },
+      durian: {
+        name: "榴莲",
+        emoji: "🟡",
+        title: "外刺内甜型",
+        summary: "别人一开始觉得你难接近甚至有点“刺”，但真正了解后会发现你很真、很重情义，而且一旦认可一个人就很深。",
+        social: "高门槛深连接型",
+        emotion: "外冷内热",
+        love: "极度忠诚",
+        advice: "别把门关太死"
+      },
+      banana: {
+        name: "香蕉",
+        emoji: "🍌",
+        title: "稳定可靠型",
+        summary: "你温和、好相处、很少出错，是别人很放心依赖的人。",
+        social: "稳定支持型",
+        emotion: "平稳",
+        love: "细水长流",
+        advice: "可以更有边界"
+      },
+      blueberry: {
+        name: "蓝莓",
+        emoji: "🫐",
+        title: "低调高级型",
+        summary: "你不张扬，但有质感，越了解越觉得你有深度。",
+        social: "低调精致型",
+        emotion: "内敛",
+        love: "慢热",
+        advice: "多展示自己"
+      },
+      coconut: {
+        name: "椰子",
+        emoji: "🥥",
+        title: "外硬内软型",
+        summary: "你外表看起来很硬，但其实内心很柔软，只是不会轻易给人看到。",
+        social: "防御型",
+        emotion: "保护自己",
+        love: "慢慢打开",
+        advice: "适当信任"
+      }
+    };
+
+    const questions = [
+      {
+        title: "周末终于空下来，你最想怎么过？",
+        options: [
+          { text: "约上朋友出门，最好有点新鲜感", fruit: "mango" },
+          { text: "待在舒服的地方，慢慢恢复能量", fruit: "peach" },
+          { text: "看心情，随缘但希望轻松愉快", fruit: "watermelon" },
+          { text: "做一点自己喜欢的小事，不想被打扰", fruit: "grape" }
+        ]
+      },
+      {
+        title: "别人第一次见你，最可能觉得你是？",
+        options: [
+          { text: "很有活力，很会带气氛", fruit: "mango" },
+          { text: "有点距离感，但挺酷", fruit: "pineapple" },
+          { text: "温和好相处", fruit: "watermelon" },
+          { text: "安静细腻，不太好一下看透", fruit: "grape" }
+        ]
+      },
+      {
+        title: "遇到突发变化时，你通常会？",
+        options: [
+          { text: "先顶上去，边做边想", fruit: "cherry" },
+          { text: "先分析利弊，再决定", fruit: "lemon" },
+          { text: "看大家需要什么，再配合调整", fruit: "peach" },
+          { text: "嘴上淡定，其实心里已经很多想法", fruit: "strawberry" }
+        ]
+      },
+      {
+        title: "你更相信哪一种魅力？",
+        options: [
+          { text: "热情直接，让人一下就记住", fruit: "mango" },
+          { text: "舒服自然，久处更上头", fruit: "peach" },
+          { text: "聪明有趣，讲话很有梗", fruit: "cherry" },
+          { text: "有分寸、有边界、不刻意讨好", fruit: "pineapple" }
+        ]
+      },
+      {
+        title: "在群体里，你更像哪一类人？",
+        options: [
+          { text: "组织者或主动发起的人", fruit: "mango" },
+          { text: "气氛缓冲垫，负责让大家别太尴尬", fruit: "watermelon" },
+          { text: "观察者，先看清再参与", fruit: "grape" },
+          { text: "偶尔一句话就能精准点题的人", fruit: "lemon" }
+        ]
+      },
+      {
+        title: "你最受不了哪种相处方式？",
+        options: [
+          { text: "拐弯抹角，不说重点", fruit: "lemon" },
+          { text: "太冷淡，没有回应", fruit: "strawberry" },
+          { text: "一直黏着，没有边界", fruit: "pineapple" },
+          { text: "气氛太僵，让人很累", fruit: "watermelon" }
+        ]
+      },
+      {
+        title: "如果把你的一天比作天气，更像？",
+        options: [
+          { text: "晴天，很亮，来得直接", fruit: "mango" },
+          { text: "微风天，舒服稳定", fruit: "peach" },
+          { text: "清晨，安静但有层次", fruit: "grape" },
+          { text: "夏天雷阵雨，来得快去得也快", fruit: "cherry" }
+        ]
+      },
+      {
+        title: "你喜欢被怎样认可？",
+        options: [
+          { text: "被夸有魅力、有感染力", fruit: "mango" },
+          { text: "被说靠谱、有分寸", fruit: "pineapple" },
+          { text: "被理解我的细节和用心", fruit: "strawberry" },
+          { text: "被看见我的判断和思路", fruit: "lemon" }
+        ]
+      },
+      {
+        title: "面对喜欢的人，你更可能？",
+        options: [
+          { text: "会主动一点，至少让对方知道", fruit: "mango" },
+          { text: "先慢慢试探，不会一下全交出去", fruit: "pineapple" },
+          { text: "会记很多细节，悄悄在意", fruit: "strawberry" },
+          { text: "希望先聊得来，再谈别的", fruit: "cherry" }
+        ]
+      },
+      {
+        title: "你做决定时更依赖什么？",
+        options: [
+          { text: "直觉，感觉对就先上", fruit: "mango" },
+          { text: "逻辑和现实判断", fruit: "lemon" },
+          { text: "自己的情绪和舒适度", fruit: "grape" },
+          { text: "别人会不会因此更轻松", fruit: "peach" }
+        ]
+      },
+      {
+        title: "哪一种房间最像你的内心？",
+        options: [
+          { text: "颜色明亮，有很多小惊喜", fruit: "cherry" },
+          { text: "温暖干净，让人想久待", fruit: "peach" },
+          { text: "外表简单，但每个角落都藏细节", fruit: "grape" },
+          { text: "线条利落，一切都很清楚", fruit: "lemon" }
+        ]
+      },
+      {
+        title: "朋友来找你倾诉时，你通常会？",
+        options: [
+          { text: "先安慰，让对方情绪稳下来", fruit: "watermelon" },
+          { text: "耐心听，记住对方在乎的点", fruit: "peach" },
+          { text: "直接帮对方分析问题核心", fruit: "lemon" },
+          { text: "表面轻松，实际很认真陪着", fruit: "cherry" }
+        ]
+      },
+      {
+        title: "你最容易因为什么突然下头？",
+        options: [
+          { text: "对方太装，不真实", fruit: "mango" },
+          { text: "对方忽冷忽热，没安全感", fruit: "strawberry" },
+          { text: "对方没边界感，消耗我", fruit: "pineapple" },
+          { text: "对方无聊，聊不起来", fruit: "cherry" }
+        ]
+      },
+      {
+        title: "在压力大的时候，你更像哪种状态？",
+        options: [
+          { text: "硬撑着先做完再说", fruit: "pineapple" },
+          { text: "需要一点自己的空间慢慢消化", fruit: "grape" },
+          { text: "找点开心的东西给自己回血", fruit: "watermelon" },
+          { text: "想很多，情绪会变得更敏感", fruit: "strawberry" }
+        ]
+      },
+      {
+        title: "你觉得自己更接近哪一种能量？",
+        options: [
+          { text: "太阳型，照到哪里哪里亮", fruit: "mango" },
+          { text: "月光型，安静但有存在感", fruit: "grape" },
+          { text: "泉水型，让人舒服放松", fruit: "watermelon" },
+          { text: "刀锋型，清醒又精准", fruit: "lemon" }
+        ]
+      },
+      {
+        title: "你更喜欢怎样的夸奖？",
+        options: [
+          { text: "你真的很有趣", fruit: "cherry" },
+          { text: "你真的很温柔", fruit: "peach" },
+          { text: "你真的很特别", fruit: "strawberry" },
+          { text: "你真的很稳", fruit: "pineapple" }
+        ]
+      },
+      {
+        title: "如果必须选一种社交方式，你会选？",
+        options: [
+          { text: "热闹聚会，大家一起玩", fruit: "mango" },
+          { text: "三两好友，慢慢聊天", fruit: "grape" },
+          { text: "轻松见面，不必太有压力", fruit: "watermelon" },
+          { text: "只和真正对味的人深聊", fruit: "pineapple" }
+        ]
+      },
+      {
+        title: "你比较像哪种“隐藏属性”？",
+        options: [
+          { text: "看着柔软，其实很有主意", fruit: "peach" },
+          { text: "看着冷静，其实很会在意", fruit: "pineapple" },
+          { text: "看着快乐，其实很会想很多", fruit: "watermelon" },
+          { text: "看着理智，其实也会偷偷心软", fruit: "lemon" }
+        ]
+      },
+      {
+        title: "你最想拥有怎样的人生节奏？",
+        options: [
+          { text: "精彩一点，别太平", fruit: "mango" },
+          { text: "稳定一点，但别无聊", fruit: "peach" },
+          { text: "自由一点，能做喜欢的事", fruit: "cherry" },
+          { text: "安静一点，但要有深度", fruit: "grape" }
+        ]
+      },
+      {
+        title: "最后一题：如果下辈子真的变成水果，你最在意什么？",
+        options: [
+          { text: "我要有存在感，最好一眼就被喜欢", fruit: "strawberry" },
+          { text: "我要有自己的个性，不轻易被定义", fruit: "pineapple" },
+          { text: "我要让人觉得舒服、开心、治愈", fruit: "watermelon" },
+          { text: "我要有灵魂感，不只是好看而已", fruit: "grape" }
+        ]
+      }
+    ];
+
+    const answers = Array(questions.length).fill(null);
+    let currentQuestion = 0;
+
+    const startBtn = document.getElementById('startBtn');
+    const progressSection = document.getElementById('progressSection');
+    const quizSection = document.getElementById('quizSection');
+    const resultSection = document.getElementById('resultSection');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionTitle = document.getElementById('questionTitle');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressText = document.getElementById('progressText');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressFill = document.getElementById('progressFill');
+
+    function updateProgress() {
+      const percent = Math.round(((currentQuestion + 1) / questions.length) * 100);
+      progressText.textContent = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      questionNumber.textContent = `Question ${currentQuestion + 1}`;
+      questionTitle.textContent = q.title;
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        if (answers[currentQuestion] === index) btn.classList.add('selected');
+        btn.innerHTML = `
+          <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+          <div class="option-text">${option.text}</div>
+        `;
+        btn.addEventListener('click', () => {
+          answers[currentQuestion] = index;
+          renderQuestion();
+        });
+        optionsContainer.appendChild(btn);
+      });
+
+      prevBtn.style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题';
+      updateProgress();
+    }
+
+    function calculateResult() {
+      const scores = {};
+      Object.keys(fruits).forEach(key => scores[key] = 0);
+
+      answers.forEach((answerIndex, qIndex) => {
+        if (answerIndex !== null) {
+          const fruit = questions[qIndex].options[answerIndex].fruit;
+          scores[fruit] += 1;
+        }
+      });
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const topFruitKey = sorted[0][0];
+      const secondFruitKey = sorted[1][0];
+      return { top: fruits[topFruitKey], second: fruits[secondFruitKey], scores, total: sorted[0][1] };
+    }
+
+    function getExtraComment(score) {
+      if (score >= 6) return '你的结果非常集中，说明你的果味人格很鲜明，平时给人的印象也比较稳定。';
+      if (score >= 4) return '你的结果比较明确，但也带有一些混合气质，说明你不是单一类型，而是很有层次。';
+      return '你的分布很平均，说明你是“混合水果拼盘型人格”，会根据环境切换状态，很灵活。';
+    }
+
+    function renderResult() {
+      const result = calculateResult();
+      const main = result.top;
+      const sub = result.second;
+      const scoreText = getExtraComment(result.total);
+
+      progressSection.classList.add('hidden');
+      quizSection.classList.add('hidden');
+      resultSection.classList.remove('hidden');
+
+      resultSection.innerHTML = `
+        <div class="result-header">
+          <div class="fruit-emoji">${main.emoji}</div>
+          <h2>下辈子你是：${main.name}</h2>
+          <div class="result-sub">${main.title}</div>
+        </div>
+
+        <div class="score-box">
+          <strong>综合评价：</strong><br>
+          ${main.summary}<br><br>
+          同时你身上也带有一点 <strong>${sub.name}</strong> 的气质，这说明你不是单一类型，而是有自己的复杂层次。<br>
+          ${scoreText}
+        </div>
+
+        <div class="result-grid">
+          <div class="tag-card">
+            <div class="tag-title">社交风格</div>
+            <p>${main.social}</p>
+          </div>
+          <div class="tag-card">
+            <div class="tag-title">情绪模式</div>
+            <p>${main.emotion}</p>
+          </div>
+          <div class="tag-card">
+            <div class="tag-title">感情倾向</div>
+            <p>${main.love}</p>
+          </div>
+          <div class="tag-card">
+            <div class="tag-title">给你的建议</div>
+            <p>${main.advice}</p>
+          </div>
+        </div>
+
+        <div class="score-box" style="margin-top:24px;">
+          <strong>一句话总结：</strong><br>
+          你不是为了迎合别人而存在的水果，你是那种一旦成熟，就会有自己味道的人。你的吸引力，来自你本来的样子。
+        </div>
+
+        <div class="controls" style="justify-content:center; margin-top: 26px;">
+          <button class="btn-primary" id="restartBtn">再测一次</button>
+        </div>
+        <div class="footer-note">适合做成班级小游戏、社群互动页、朋友圈分享测试。</div>
+      `;
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        for (let i = 0; i < answers.length; i++) answers[i] = null;
+        currentQuestion = 0;
+        resultSection.classList.add('hidden');
+        quizSection.classList.remove('hidden');
+        progressSection.classList.remove('hidden');
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    startBtn.addEventListener('click', () => {
+      progressSection.classList.remove('hidden');
+      quizSection.classList.remove('hidden');
+      resultSection.classList.add('hidden');
+      renderQuestion();
+      window.scrollTo({ top: progressSection.offsetTop - 10, behavior: 'smooth' });
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+        window.scrollTo({ top: progressSection.offsetTop - 10, behavior: 'smooth' });
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (answers[currentQuestion] === null) {
+        alert('先选一个答案，再继续哦～');
+        return;
+      }
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+        window.scrollTo({ top: progressSection.offsetTop - 10, behavior: 'smooth' });
+      } else {
+        renderResult();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  </script>
+</body>
+</html>
